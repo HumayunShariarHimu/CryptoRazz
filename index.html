@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+  <title>CryptoRazz</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <style>
+    /* VARIABLES */
+    :root {
+      --bg-dark: #000000;
+      --bg-card: rgba(8, 13, 21, 0.7); /* Slightly transparent for glass effect */
+      --color-neon-main: #39ff14; /* Primary Neon Lime Green */
+      --color-neon-accent: #00aaff; /* Secondary Neon Cyan/Blue */
+      --color-text-main: #e8f8ff;
+      --color-text-sub: #90c2e3;
+      --border-card: rgba(31, 41, 55, 0.5);
+      /* Using LIME for main text/card hover */
+      --shadow-neon-main: 0 0 10px rgba(57, 255, 20, 0.5), 0 0 20px rgba(57, 255, 20, 0.3);
+      --shadow-neon-hover: 0 0 15px rgba(57, 255, 20, 0.8), 0 0 30px rgba(57, 255, 20, 0.5);
+      /* Using CYAN for header/modal accent */
+      --shadow-neon-header: 0 0 10px rgba(0, 170, 255, 0.5), 0 0 20px rgba(0, 170, 255, 0.3);
+      --shadow-neon-header-hover: 0 0 15px rgba(0, 170, 255, 0.8), 0 0 30px rgba(0, 170, 255, 0.5);
+    }
+
+    /* GLOBAL STYLES & BACKGROUND EFFECT */
+    body {
+      margin: 0;
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-dark);
+      color: var(--color-text-main);
+      overflow-x: hidden;
+      position: relative;
+    }
+    /* Background Gradient/Noise Overlay */
+    body::before {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-image: radial-gradient(circle at center, #111 1px, transparent 1px);
+        background-size: 30px 30px;
+        opacity: 0.1;
+        z-index: -1;
+    }
+
+    .app {
+      max-width: 1500px;
+      margin: 0 auto;
+      padding: 30px 20px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* HEADER */
+    header {
+      text-align: center;
+      margin-bottom: 50px;
+      padding: 20px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    h1 {
+      font-size: 56px;
+      margin: 0;
+      color: var(--color-neon-accent); /* CYAN for Header */
+      text-shadow: var(--shadow-neon-header);
+      letter-spacing: 3px;
+      animation: pulse 4s infinite alternate;
+    }
+
+    @keyframes pulse {
+      0% { text-shadow: var(--shadow-neon-header); }
+      100% { text-shadow: var(--shadow-neon-header-hover); }
+    }
+
+    p {
+      color: var(--color-text-sub);
+      font-size: 18px;
+      margin-top: 15px;
+      font-weight: 300;
+    }
+
+    /* GRID & CARDS */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 30px;
+    }
+
+    .card {
+      /* Glassmorphism Effect */
+      background: var(--bg-card);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      padding: 25px;
+      border-radius: 16px;
+      border: 1px solid var(--border-card);
+      cursor: pointer;
+      transition: 0.3s ease-in-out;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Neon Border Effect on Hover (LIME) */
+    .card:before {
+      content: '';
+      position: absolute;
+      top: -2px;
+      left: -2px;
+      right: -2px;
+      bottom: -2px;
+      border-radius: 18px;
+      border: 3px solid transparent;
+      pointer-events: none;
+      transition: border 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+    }
+
+    .card:hover {
+      transform: translateY(-10px) scale(1.03);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.7);
+    }
+    
+    .card:hover:before {
+        border-color: var(--color-neon-main); /* LIME */
+        box-shadow: var(--shadow-neon-hover); /* LIME Shadow */
+    }
+
+    .card-content {
+        display: flex;
+        align-items: center;
+        margin-bottom: 15px;
+    }
+    .card-icon {
+        font-size: 32px;
+        color: var(--color-neon-main); /* LIME */
+        margin-right: 15px;
+        text-shadow: 0 0 5px rgba(57, 255, 20, 0.7); /* LIME Icon Shadow */
+    }
+    .text-group {
+        flex-grow: 1;
+    }
+
+    .title {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--color-text-main);
+      margin-bottom: 5px;
+    }
+
+    .desc {
+      font-size: 15px;
+      color: var(--color-text-sub);
+      line-height: 1.4;
+      font-weight: 300;
+    }
+
+    /* STATUS BADGE */
+    .status {
+        font-size: 11px;
+        font-weight: 600;
+        margin-top: 15px;
+        padding: 5px 10px;
+        border-radius: 20px;
+        align-self: flex-start;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        background-color: transparent;
+        transition: 0.3s;
+    }
+    /* LIME, CYAN, and GOLD Statuses */
+    .status-live { border: 1px solid var(--color-neon-main); color: var(--color-neon-main); }
+    .status-ai { border: 1px solid var(--color-neon-accent); color: var(--color-neon-accent); }
+    .status-tools { border: 1px solid #ffcc00; color: #ffcc00; }
+
+    /* MODAL */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.95);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    .modal.show {
+      display: flex;
+      opacity: 1;
+    }
+
+    .modal-box {
+      width: 95%;
+      max-width: 1400px;
+      height: 95vh;
+      background: #0d1320;
+      border-radius: 15px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      border: 3px solid var(--color-neon-accent); /* CYAN Modal Border */
+      box-shadow: var(--shadow-neon-header-hover);
+      transform: scale(0.9);
+      transition: transform 0.4s ease;
+    }
+
+    .modal.show .modal-box { transform: scale(1); }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #10161f;
+      padding: 15px 25px;
+      color: var(--color-neon-main); /* LIME Modal Title */
+      border-bottom: 1px solid var(--color-neon-accent); /* CYAN Separator */
+    }
+
+    .modal-head #modalTitle {
+        font-weight: 600;
+        font-size: 20px;
+        text-shadow: 0 0 5px rgba(57, 255, 20, 0.5);
+    }
+
+    .modal-iframe {
+      flex: 1;
+      border: none;
+      width: 100%;
+      background: #1a2230;
+    }
+
+    button.close {
+      background: #ef4444;
+      border: none;
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: background 0.2s ease, transform 0.1s ease;
+      box-shadow: 0 0 10px rgba(239, 68, 68, 0.5);
+    }
+
+    button.close:hover { background: #dc2626; transform: scale(1.05); }
+
+    /* LOADER (New Feature) */
+    .loader {
+        position: absolute;
+        inset: 0;
+        background: #000000;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 5;
+        opacity: 1;
+        transition: opacity 0.5s ease;
+    }
+    .loader.hidden { opacity: 0; pointer-events: none; }
+    
+    /* Neon Spinner Animation (CYAN) */
+    .spinner {
+      width: 50px;
+      height: 50px;
+      border: 4px solid rgba(0, 170, 255, 0.2);
+      border-top-color: var(--color-neon-accent);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      box-shadow: 0 0 15px var(--color-neon-accent);
+    }
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+
+    /* MEDIA QUERIES */
+    @media (max-width: 992px) {
+        h1 { font-size: 48px; }
+        .grid { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+        .title { font-size: 20px; }
+    }
+    @media (max-width: 768px) {
+        h1 { font-size: 38px; }
+        .app { padding: 20px 10px; }
+        .grid { gap: 20px; }
+        .card:hover { transform: none; } /* Disable transform on hover for better mobile experience */
+        .card:hover:before { border-color: transparent; box-shadow: none; }
+        .modal-box { height: 98vh; border-width: 2px; }
+    }
+  </style>
+</head>
+<body>
+	<center>
+  <div class="app">
+    <header>
+      <h1>CryptoRazz <span style="font-size:0.4em; color:var(--color-neon-main); vertical-align:top;"></span></h1>
+      <p>A Package of Crypto Treding Guide &
+Solutions</p>
+    </header>
+
+    <div class="grid">
+      <div class="card" data-url="https://humayunshariarhimu.github.io/BTCLiveChart/" data-icon="fa-solid fa-chart-line">
+        <div class="card-content">
+            <i class="card-icon fa-solid fa-chart-line"></i>
+            <div class="text-group">
+                <div class="title">CryptoGraph (BTC → USDT) Live Chart</div>
+                <div class="desc">Real-time Bitcoin market monitoring.</div>
+            </div>
+        </div>
+        <span class="status status-live">Live Data</span>
+      </div>
+
+      <div class="card" data-url="https://humayunshariarhimu.github.io/CryptoTredSignalBot/" data-icon="fa-solid fa-robot">
+        <div class="card-content">
+            <i class="card-icon fa-solid fa-robot"></i>
+            <div class="text-group">
+                <div class="title">Live Crypto Trading Signal Suggestion Bot</div>
+                <div class="desc">AI-based provider of live trading signals.</div>
+            </div>
+        </div>
+        <span class="status status-ai">AI Bot</span>
+      </div>
+
+      <div class="card" data-url="https://humayunshariarhimu.github.io/CryptoSignalBot/" data-icon="fa-solid fa-signal">
+        <div class="card-content">
+            <i class="card-icon fa-solid fa-signal"></i>
+            <div class="text-group">
+                <div class="title">Simple Trading Signal Bot</div>
+                <div class="desc">Provides easy and fast crypto trading signals.</div>
+            </div>
+        </div>
+        <span class="status status-ai">Simple Bot</span>
+      </div>
+
+      <div class="card" data-url="https://humayunshariarhimu.github.io/ai-crypto-bot/" data-icon="fa-solid fa-brain">
+        <div class="card-content">
+            <i class="card-icon fa-solid fa-brain"></i>
+            <div class="text-group">
+                <div class="title">Advanced Crypto Trading Signal Bot</div>
+                <div class="desc">Advanced AI-powered trading bot system.</div>
+            </div>
+        </div>
+        <span class="status status-ai">Advanced AI</span>
+      </div>
+
+      <div class="card" data-url="https://humayunshariarhimu.github.io/CrypTool/" data-icon="fa-solid fa-toolbox">
+        <div class="card-content">
+            <i class="card-icon fa-solid fa-toolbox"></i>
+            <div class="text-group">
+                <div class="title">Crypto Currency Tools Package</div>
+                <div class="desc">All necessary crypto tools in one place.</div>
+            </div>
+        </div>
+        <span class="status status-tools">Tools Kit</span>
+      </div>
+
+      <div class="card" data-url="https://humayunshariarhimu.github.io/AiCryptoAgent/" data-icon="fa-solid fa-user-tie">
+        <div class="card-content">
+            <i class="card-icon fa-solid fa-user-tie"></i>
+            <div class="title">Trading Automation Agent Simulation</div>
+            <div class="desc">View simulation of the automation bot.</div>
+        </div>
+        <span class="status status-live">Simulation</span>
+      </div>
+
+      <div class="card" data-url="https://humayunshariarhimu.github.io/CryptoGuru/" data-icon="fa-solid fa-gauge-high">
+        <div class="card-content">
+            <i class="card-icon fa-solid fa-gauge-high"></i>
+            <div class="text-group">
+                <div class="title">Live Automotive Trading Simulation Bot</div>
+                <div class="desc">Displays a live simulation of auto-trading.</div>
+            </div>
+        </div>
+        <span class="status status-live">Simulation</span>
+      </div>
+
+      <div class="card" data-url="https://humayunshariarhimu.github.io/CryptoBoss/" data-icon="fa-solid fa-crown">
+        <div class="card-content">
+            <i class="card-icon fa-solid fa-crown"></i>
+            <div class="text-group">
+                <div class="title">Advanced Automotive Simulation Bot</div>
+                <div class="desc">High-level auto-trading bot simulation.</div>
+            </div>
+        </div>
+        <span class="status status-ai">Simulation</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal" class="modal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span id="modalTitle">Preview</span>
+        <button class="close" id="closeModal">Close</button>
+      </div>
+      <div id="modalLoader" class="loader">
+          <div class="spinner"></div>
+      </div>
+      <iframe id="modalFrame" class="modal-iframe" loading="lazy"></iframe>
+    </div>
+  </div>
+<p>Humayun Shariar Himu</p>
+  <script>
+    const modal = document.getElementById('modal');
+    const modalFrame = document.getElementById('modalFrame');
+    const modalTitle = document.getElementById('modalTitle');
+    const closeModal = document.getElementById('closeModal');
+    const cards = document.querySelectorAll('.card');
+    const modalLoader = document.getElementById('modalLoader');
+
+    const closeTheModal = () => {
+        modal.classList.remove('show');
+        modalFrame.src = "about:blank"; 
+        document.body.style.overflow = ''; 
+        // Hide loader immediately on close
+        modalLoader.classList.add('hidden');
+    };
+
+    cards.forEach(card => {
+      card.addEventListener('click', () => {
+        const url = card.getAttribute('data-url');
+        // Safely get the title, assuming the structure is consistent
+        const titleElement = card.querySelector('.title');
+        const title = titleElement ? titleElement.textContent : 'External Tool';
+        
+        modalFrame.src = "about:blank"; // Clear previous content
+        modalTitle.textContent = "Loading... " + title;
+        modalLoader.classList.remove('hidden'); // Show loader
+        
+        modal.classList.add('show');
+        document.body.style.overflow = 'hidden';
+
+        // Load content
+        modalFrame.src = url;
+
+        // Hide loader when iframe content loads (or fails to load/times out)
+        modalFrame.onload = () => {
+             modalTitle.textContent = title;
+             modalLoader.classList.add('hidden');
+        };
+
+        // Fallback for loader hiding (in case cross-origin iframe doesn't fire load event reliably)
+        setTimeout(() => {
+            if (!modalLoader.classList.contains('hidden')) {
+                modalLoader.classList.add('hidden');
+                modalTitle.textContent = title;
+            }
+        }, 5000); // Wait 5 seconds before hiding loader as a fallback
+      });
+    });
+
+    closeModal.addEventListener('click', closeTheModal);
+
+    modal.addEventListener('click', e => {
+      if(e.target.id === 'modal') {
+        closeTheModal();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === "Escape" && modal.classList.contains('show')) {
+            closeTheModal();
+        }
+    });
+  </script>
+  </center>
+</body>
+</html>
